@@ -33,4 +33,12 @@ class SystemPolicy < ApplicationPolicy
   def manage_email_campaigns?
     user&.has_permission?("system.email_campaigns.manage") || false
   end
+
+  def manage_customer_erasure?
+    user&.has_permission?("system.customer_erasure.manage") || false
+  end
+
+  def manage_subject_access?
+    user&.has_permission?("system.subject_access.manage") || false
+  end
 end

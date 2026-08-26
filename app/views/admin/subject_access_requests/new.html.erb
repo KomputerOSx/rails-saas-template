@@ -1,0 +1,24 @@
+<section class="w-full max-w-5xl">
+  <p class="text-sm font-medium text-base-content/60">Admin</p>
+  <h1 class="mt-3 text-4xl font-semibold tracking-normal">Subject Access Requests</h1>
+  <p class="mt-1 text-base-content/60">Search for a customer's records and export their PII in response to a subject access request.</p>
+
+  <%= form_with model: @search, url: admin_subject_access_requests_path, method: :post, scope: :customer_pii_search do |f| %>
+    <div class="mt-6">
+      <%= render "admin/customer_pii/search_form_fields", f: f, search: @search %>
+    </div>
+
+    <%= render "admin/customer_pii/organization_selection", organizations: @organizations, selected_ids: @search.organization_ids %>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <%= f.submit "Search", class: "btn btn-primary btn-sm" %>
+      <% if @results&.records.present? %>
+        <%= button_tag "Export CSV", name: "export", value: "1", class: "btn btn-outline btn-sm" %>
+      <% end %>
+    </div>
+
+    <% if @results %>
+      <%= render "admin/customer_pii/results", records: @results.records, show_checkboxes: false %>
+    <% end %>
+  <% end %>
+</section>

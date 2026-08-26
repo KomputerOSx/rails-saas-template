@@ -8,14 +8,16 @@ module ApplicationHelper
 
   # Sortable column header link.
   # Toggles direction when already sorting by this column; defaults to asc on first click.
-  def sort_link(label, column, current_sort:, current_dir:)
+  def sort_link(label, column, current_sort:, current_dir:, turbo_frame: nil)
     active    = current_sort == column
     next_dir  = active && current_dir == "asc" ? "desc" : "asc"
     icon_name = active ? (current_dir == "asc" ? "arrow_upward" : "arrow_downward") : "unfold_more"
     icon_cls  = active ? "opacity-80" : "opacity-30"
+    link_data = turbo_frame.present? ? { turbo_frame: turbo_frame } : {}
 
     link_to(request.query_parameters.merge(sort: column, direction: next_dir),
-            class: "flex items-center gap-0.5 hover:text-base-content") do
+            class: "flex items-center gap-0.5 hover:text-base-content",
+            data: link_data) do
       safe_join([
         content_tag(:span, label),
         content_tag(:span, icon_name,

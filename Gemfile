@@ -50,6 +50,18 @@ gem "solid_cache"
 gem "solid_queue"
 gem "solid_cable"
 
+# Web UI for inspecting/managing Solid Queue jobs
+gem "mission_control-jobs", "~> 1.1"
+
+# Pagination for admin list views
+gem "kaminari", "~> 1.2"
+
+# Fuzzy matching for the admin audit log free-text search
+gem "fuzzy_match"
+
+# No longer a default gem as of Ruby 3.4 - used for PII export CSVs
+gem "csv"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

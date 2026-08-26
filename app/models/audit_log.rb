@@ -83,7 +83,10 @@ class AuditLog < ApplicationRecord
     organization_grandfathered: "organization_grandfathered",
     organization_ungrandfathered: "organization_ungrandfathered",
     custom_domain_updated: "custom_domain_updated",
-    custom_domain_removed: "custom_domain_removed"
+    custom_domain_removed: "custom_domain_removed",
+    customer_pii_redacted: "customer_pii_redacted",
+    customer_pii_report_exported: "customer_pii_report_exported",
+    subject_access_exported: "subject_access_exported"
   }
 
   validates :event_type, presence: true
@@ -92,4 +95,23 @@ class AuditLog < ApplicationRecord
   scope :for_user, ->(user) { where(user: user) }
   scope :for_resource, ->(type, id) { where(resource_type: type, resource_id: id) }
   scope :security_events, -> { where(event_type: %w[login_failure account_locked rate_limit_triggered password_reset_requested password_reset_failed authorization_denied owner_removal_blocked]) }
+
+  # Which Organization this log belongs to - AuditLog has no organization column/
+  # association, so this is resolved lazily on first access. See
+  # AuditLogOrganizationResolver.
+  attr_writer :resolved_organization, :resolved_organization_id
+
+  def resolved_organization
+    return @resolved_organization if instance_variable_defined?(:@resolved_organization)
+
+    AuditLogOrganizationResolver.preload!([ self ])
+    @resolved_organization
+  end
+
+  def resolved_organization_id
+    return @resolved_organization_id if instance_variable_defined?(:@resolved_organization_id)
+
+    AuditLogOrganizationResolver.preload!([ self ])
+    @resolved_organization_id
+  end
 end

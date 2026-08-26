@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_12_020001) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_26_213446) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -39,14 +39,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_12_020001) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "announcements", force: :cascade do |t|
-    t.text "body"
-    t.datetime "created_at", null: false
-    t.string "status"
-    t.string "subject"
-    t.datetime "updated_at", null: false
-  end
-
   create_table "audit_logs", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "event_type", null: false
@@ -62,6 +54,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_12_020001) do
     t.index ["resource_type", "resource_id"], name: "index_audit_logs_on_resource"
     t.index ["user_id", "event_type"], name: "index_audit_logs_on_user_id_and_event_type"
     t.index ["user_id"], name: "index_audit_logs_on_user_id"
+  end
+
+  create_table "billing_stripe_event_receipts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "event_type", null: false
+    t.datetime "received_at", null: false
+    t.string "stripe_event_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["received_at"], name: "index_billing_stripe_event_receipts_on_received_at"
+    t.index ["stripe_event_id"], name: "index_billing_stripe_event_receipts_on_stripe_event_id", unique: true
   end
 
   create_table "email_campaign_recipients", force: :cascade do |t|

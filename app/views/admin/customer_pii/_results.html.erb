@@ -1,0 +1,45 @@
+<%# locals: (records:, show_checkboxes: false) %>
+<div class="mt-8">
+  <h2 class="text-lg font-semibold">Results</h2>
+
+  <% if CustomerPiiSearch::SEARCHABLE_MODELS.empty? %>
+    <p class="mt-2 text-sm text-base-content/60">
+      No PII-bearing models are registered yet - add classes to <code>CustomerPiiSearch::SEARCHABLE_MODELS</code> to make this search functional.
+    </p>
+  <% elsif records.empty? %>
+    <p class="mt-2 text-sm text-base-content/60">No matching records found.</p>
+  <% else %>
+    <div class="card mt-4 border border-base-300">
+      <div class="card-body p-0">
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead class="bg-base-200 text-sm font-semibold text-base-content">
+              <tr class="border-b border-base-300">
+                <% if show_checkboxes %>
+                  <th class="w-10"></th>
+                <% end %>
+                <th>Type</th>
+                <th>ID</th>
+                <th>Record</th>
+                <th>Organization</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% records.each do |record| %>
+                <tr class="hover:bg-base-200">
+                  <% if show_checkboxes %>
+                    <td><input type="checkbox" name="record_refs[]" value="<%= "#{record.class.name}##{record.id}" %>" class="checkbox-field"></td>
+                  <% end %>
+                  <td class="font-medium"><%= record.class.name %></td>
+                  <td class="font-mono text-xs text-base-content/60">#<%= record.id %></td>
+                  <td><%= record.to_s %></td>
+                  <td class="text-base-content/60"><%= record.respond_to?(:organization) ? record.organization&.name : "-" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

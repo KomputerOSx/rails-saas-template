@@ -1,0 +1,9 @@
+<%# locals: (export_token:) %>
+<div class="mt-8 alert alert-success">
+  <span class="material-symbols-outlined">check_circle</span>
+  <div>
+    <p class="font-medium">Erasure complete.</p>
+    <%= link_to "Download pre-erasure snapshot (CSV)", admin_customer_pii_export_path(export_token), class: "link link-primary text-sm" %>
+    <p class="text-xs text-base-content/60">This link expires in 15 minutes.</p>
+  </div>
+</div>

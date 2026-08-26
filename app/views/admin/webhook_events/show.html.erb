@@ -1,0 +1,52 @@
+<section class="w-full max-w-3xl">
+  <div class="flex items-start justify-between">
+    <div>
+      <p class="text-sm font-medium text-base-content/60">
+        <%= link_to "Webhook Events", admin_webhook_events_path, class: "hover:text-base-content" %>
+        <span class="mx-1">/</span>
+        <span>#<%= @webhook_event.id %></span>
+      </p>
+      <h1 class="mt-3 text-4xl font-semibold tracking-normal">Webhook Event</h1>
+      <p class="mt-1 text-base-content/60"><%= @webhook_event.event_type %></p>
+    </div>
+    <%= link_to "Back", admin_webhook_events_path, class: "btn btn-outline btn-sm shrink-0" %>
+  </div>
+
+  <div class="mt-8 card border border-base-300">
+    <div class="card-body">
+      <h2 class="text-lg font-semibold">Event Details</h2>
+
+      <dl class="mt-2 divide-y divide-base-300">
+        <div class="flex items-center justify-between py-3">
+          <dt class="text-xs text-base-content/60 uppercase tracking-wide">Pay::Webhook ID</dt>
+          <dd class="font-medium">#<%= @webhook_event.id %></dd>
+        </div>
+        <div class="flex items-center justify-between py-3">
+          <dt class="text-xs text-base-content/60 uppercase tracking-wide">Processor</dt>
+          <dd class="font-medium"><%= @webhook_event.processor %></dd>
+        </div>
+        <div class="flex items-center justify-between py-3">
+          <dt class="text-xs text-base-content/60 uppercase tracking-wide">Event Type</dt>
+          <dd class="font-medium"><%= @webhook_event.event_type %></dd>
+        </div>
+        <div class="flex items-center justify-between py-3">
+          <dt class="text-xs text-base-content/60 uppercase tracking-wide">Received</dt>
+          <dd class="font-medium">
+            <%= @webhook_event.created_at.strftime("%B %d, %Y at %H:%M:%S %Z") %>
+            <span class="text-base-content/60">(<%= time_ago_in_words(@webhook_event.created_at) %> ago)</span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="mt-8 card border border-base-300">
+    <div class="card-body">
+      <h2 class="text-lg font-semibold">Payload</h2>
+      <p class="mt-1 text-sm text-base-content/60">
+        This event is still pending or failed processing - Pay deletes its webhook record once processing succeeds.
+      </p>
+      <pre class="mt-4 rounded-box bg-base-200 p-4 text-xs whitespace-pre-wrap break-all"><%= JSON.pretty_generate(@webhook_event.event) %></pre>
+    </div>
+  </div>
+</section>

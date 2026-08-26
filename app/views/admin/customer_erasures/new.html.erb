@@ -1,0 +1,55 @@
+<section class="w-full max-w-5xl">
+  <p class="text-sm font-medium text-base-content/60">Admin</p>
+  <h1 class="mt-3 text-4xl font-semibold tracking-normal">Customer Erasure</h1>
+  <p class="mt-1 text-base-content/60">Search for a customer's records and permanently redact their PII on request.</p>
+
+  <%= form_with model: @search, url: admin_customer_erasures_path, method: :post, scope: :customer_pii_search do |f| %>
+    <% unless @erasure_complete %>
+      <div class="mt-6">
+        <%= render "admin/customer_pii/search_form_fields", f: f, search: @search %>
+      </div>
+
+      <%= render "admin/customer_pii/organization_selection", organizations: @organizations, selected_ids: @search.organization_ids %>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <%= f.submit "Search", class: "btn btn-primary btn-sm" %>
+        <% if @results&.records.present? %>
+          <%= button_tag "Export CSV", name: "export", value: "1", class: "btn btn-outline btn-sm" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @results %>
+      <%= render "admin/customer_pii/results", records: @results.records, show_checkboxes: true %>
+
+      <% if @results.records.any? %>
+        <div class="mt-6 card border border-error/40 bg-error/5">
+          <div class="card-body gap-3">
+            <h2 class="text-lg font-semibold text-error">Confirm erasure</h2>
+            <p class="text-sm text-base-content/70">This permanently redacts PII on the selected records. It cannot be undone.</p>
+            <label class="flex cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" name="confirm" value="1" class="checkbox-field" required>
+              I understand this action is irreversible.
+            </label>
+            <div>
+              <%= hidden_field_tag :confirm_erasure, "1" %>
+              <%= f.submit "Redact selected records",
+                    class: "btn btn-error btn-sm",
+                    data: {
+                      controller: "confirm-modal",
+                      action: "click->confirm-modal#confirm",
+                      confirm_modal_message_value: "Permanently redact PII on the selected records? This cannot be undone."
+                    } %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% elsif @erasure_complete %>
+      <%= render "admin/customer_pii/report_delivery", export_token: @export_token %>
+
+      <div class="mt-4">
+        <%= link_to "New search", new_admin_customer_erasure_path, class: "btn btn-outline btn-sm" %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

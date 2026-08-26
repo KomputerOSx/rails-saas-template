@@ -1,0 +1,78 @@
+<section class="w-full max-w-5xl">
+  <p class="text-sm font-medium text-base-content/60">Admin</p>
+  <h1 class="mt-3 text-4xl font-semibold tracking-normal">Webhook Events</h1>
+  <p class="mt-1 text-base-content/60">Stripe events received via the <code>pay</code> gem's webhook endpoint.</p>
+
+  <%= form_with url: admin_webhook_events_path, method: :get, html: { class: "mt-6 flex flex-wrap items-end gap-2" } do %>
+    <div class="form-control">
+      <label class="label"><span class="label-text text-xs">Event type</span></label>
+      <select name="event_type" class="select-field">
+        <option value="">All events</option>
+        <% @event_types.each do |event_type| %>
+          <option value="<%= event_type %>" <%= "selected" if @filter_params[:event_type] == event_type %>><%= event_type %></option>
+        <% end %>
+      </select>
+    </div>
+    <div class="form-control">
+      <label class="label"><span class="label-text text-xs">From</span></label>
+      <input type="datetime-local" name="date_from" value="<%= @filter_params[:date_from] %>" class="input-field">
+    </div>
+    <div class="form-control">
+      <label class="label"><span class="label-text text-xs">To</span></label>
+      <input type="datetime-local" name="date_to" value="<%= @filter_params[:date_to] %>" class="input-field">
+    </div>
+    <%= submit_tag "Filter", class: "btn btn-sm btn-primary" %>
+    <% if @filters_applied %>
+      <%= link_to "Clear", admin_webhook_events_path(event_type: nil, date_from: nil, date_to: nil), class: "btn btn-sm btn-ghost" %>
+    <% end %>
+  <% end %>
+
+  <div class="card mt-4 border border-base-300">
+    <div class="card-body p-0">
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead class="text-sm font-semibold text-base-content bg-base-200">
+            <tr class="border-b border-base-300">
+              <th>Event type</th>
+              <th>Stripe event ID</th>
+              <th>Status</th>
+              <th>Received</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @webhook_events.each do |receipt| %>
+              <% pay_webhook_id = @pending_pay_webhook_ids[receipt.stripe_event_id] %>
+              <tr class="hover:bg-base-200">
+                <td class="font-medium"><%= receipt.event_type %></td>
+                <td class="font-mono text-xs text-base-content/60"><%= receipt.stripe_event_id %></td>
+                <td>
+                  <% if pay_webhook_id %>
+                    <span class="badge badge-warning badge-sm">Pending</span>
+                  <% else %>
+                    <span class="badge badge-success badge-sm">Processed</span>
+                  <% end %>
+                </td>
+                <td class="text-base-content/60"><%= time_ago_in_words(receipt.received_at) %> ago</td>
+                <td>
+                  <div class="flex justify-end">
+                    <% if pay_webhook_id %>
+                      <%= link_to "View", admin_webhook_event_path(pay_webhook_id), class: "link link-primary" %>
+                    <% else %>
+                      <span class="text-base-content/40">-</span>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+        <% if @webhook_events.none? %>
+          <p class="px-8 py-6 text-sm text-base-content/60">No webhook events match your filters.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%= render "shared/pagination", collection: @webhook_events, collection_name: "webhook events" %>
+</section>

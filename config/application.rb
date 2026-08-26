@@ -35,6 +35,12 @@ module Windtunnel
 
     config.middleware.use Rack::Attack
 
+    # Mission Control Jobs (admin UI at /admin/jobs) authenticates via the
+    # app's own Pundit/session auth, not the engine's built-in Basic auth.
+    config.mission_control.jobs.base_controller_class = "Admin::MissionControlController"
+    config.mission_control.jobs.http_basic_auth_enabled = false
+    config.mission_control.jobs.adapters = [ :solid_queue ]
+
     config.action_dispatch.default_headers = config.action_dispatch.default_headers.merge(
       "Cross-Origin-Opener-Policy" => "same-origin",
       "Cross-Origin-Resource-Policy" => "same-origin",

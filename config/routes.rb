@@ -93,6 +93,8 @@ Rails.application.routes.draw do
     resources :permissions
     resources :features, only: [ :index, :edit, :update ]
     resources :audit_logs, only: [ :index, :show ]
+    resources :webhook_events, only: [ :index, :show ]
+    mount MissionControl::Jobs::Engine, at: "/jobs"
     resources :notifications, only: [ :index, :new, :create ] do
       member do
         patch :withdraw
@@ -109,6 +111,9 @@ Rails.application.routes.draw do
       post :force_logout_all
     end
     resources :price_migrations, only: [ :new, :create ]
+    resources :customer_erasures, only: [ :new, :create ]
+    resources :subject_access_requests, only: [ :new, :create ]
+    get "customer_pii_exports/:token", to: "customer_pii_exports#show", as: :customer_pii_export
     resources :organizations, only: [] do
       resource :grandfather, only: [ :create, :destroy ], controller: "organization_grandfathers"
     end
