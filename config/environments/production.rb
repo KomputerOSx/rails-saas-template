@@ -58,19 +58,19 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "domain.com" }
+  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "localhost"), protocol: "https" }
 
   # Azure Communication Services SMTP relay - see config/credentials.example for the
   # azure_email credentials this reads.
-  # config.action_mailer.smtp_settings = {
-  #   address:              "smtp.azurecomm.net",
-  #   port:                 587,
-  #   domain:               "domain.com",
-  #   user_name:            Rails.application.credentials.dig(:azure_email, :smtp_username),
-  #   password:             Rails.application.credentials.dig(:azure_email, :smtp_password),
-  #   authentication:       :login,
-  #   enable_starttls_auto: true
-  # }
+  config.action_mailer.smtp_settings = {
+    address:              "smtp.azurecomm.net",
+    port:                 587,
+    domain:               "rxterminal.co.uk",
+    user_name:            Rails.application.credentials.dig(:azure_email, :smtp_username),
+    password:             Rails.application.credentials.dig(:azure_email, :smtp_password),
+    authentication:       :login,
+    enable_starttls_auto: true
+  }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
@@ -82,12 +82,9 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Enable DNS rebinding protection while allowing Growth-plan custom domains.
+  config.hosts = ->(host) { AppHost.allowed_request_host?(host) }
+  config.host_authorization = { exclude: ->(request) {
+    request.path == "/up" || request.path.start_with?("/internal/")
+  } }
 end

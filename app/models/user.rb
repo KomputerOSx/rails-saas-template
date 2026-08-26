@@ -27,6 +27,8 @@ class User < ApplicationRecord
   MAX_EMAIL_CHANGE_ATTEMPTS = 5
   TOTP_ISSUER = Rails.application.class.module_parent_name
   ACCOUNT_DELETION_CODE_EXPIRY = 30.minutes
+  OWNERSHIP_PROMOTION_CODE_EXPIRY = 30.minutes
+  OWNER_DEMOTION_CODE_EXPIRY = 30.minutes
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
@@ -152,6 +154,23 @@ class User < ApplicationRecord
 
   def onboarding_current_step
     Onboarding.find(onboarding_step) || Onboarding.first_step
+  end
+
+  # --- Email notification preferences ---
+  # email_preferences is a hash keyed by EmailCampaign category string. Absent key means
+  # subscribed - a category added to EmailCampaign::OPTIONAL_CATEGORIES later needs no backfill,
+  # since everyone is implicitly subscribed to a category they've never expressed an opinion on.
+
+  def subscribed_to_email_category?(category)
+    email_preferences[category.to_s] != false
+  end
+
+  def unsubscribe_from_email_category!(category)
+    update!(email_preferences: email_preferences.merge(category.to_s => false))
+  end
+
+  def resubscribe_to_email_category!(category)
+    update!(email_preferences: email_preferences.except(category.to_s))
   end
 
   # --- Email change (requires a code confirmed from both the old and new address) ---
@@ -280,6 +299,47 @@ class User < ApplicationRecord
     ActiveSupport::SecurityUtils.secure_compare(
       self.class.digest_code(code.to_s),
       account_deletion_code_digest.to_s
+    )
+  end
+
+  # --- Ownership promotion confirmation (6-digit code, sent to the acting owner) ---
+
+  def request_ownership_promotion_code!
+    code = self.class.generate_code
+    update_columns(
+      ownership_promotion_code_digest: self.class.digest_code(code),
+      ownership_promotion_code_sent_at: Time.current
+    )
+    code
+  end
+
+  def verify_ownership_promotion_code!(code)
+    return false if ownership_promotion_code_sent_at.nil?
+    return false if ownership_promotion_code_sent_at < OWNERSHIP_PROMOTION_CODE_EXPIRY.ago
+    ActiveSupport::SecurityUtils.secure_compare(
+      self.class.digest_code(code.to_s),
+      ownership_promotion_code_digest.to_s
+    )
+  end
+
+  # --- Owner demotion confirmation (6-digit code, always sent to the owner being demoted -
+  # whether they're stepping themselves down or another owner initiated it) ---
+
+  def request_owner_demotion_code!
+    code = self.class.generate_code
+    update_columns(
+      owner_demotion_code_digest: self.class.digest_code(code),
+      owner_demotion_code_sent_at: Time.current
+    )
+    code
+  end
+
+  def verify_owner_demotion_code!(code)
+    return false if owner_demotion_code_sent_at.nil?
+    return false if owner_demotion_code_sent_at < OWNER_DEMOTION_CODE_EXPIRY.ago
+    ActiveSupport::SecurityUtils.secure_compare(
+      self.class.digest_code(code.to_s),
+      owner_demotion_code_digest.to_s
     )
   end
 

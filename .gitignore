@@ -32,6 +32,8 @@
 
 # Ignore key files for decrypting credentials and more.
 /config/*.key
+/config/production.key
+
 
 
 /app/assets/builds/*

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_12_020001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -39,6 +39,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "announcements", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.string "status"
+    t.string "subject"
+    t.datetime "updated_at", null: false
+  end
+
   create_table "audit_logs", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "event_type", null: false
@@ -62,6 +70,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
     t.string "error_message"
     t.datetime "failed_at"
     t.datetime "sent_at"
+    t.datetime "skipped_at"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["email_campaign_id", "user_id"], name: "idx_email_campaign_recipients_unique", unique: true
@@ -71,12 +80,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
 
   create_table "email_campaigns", force: :cascade do |t|
     t.text "body_html", null: false
+    t.string "category", default: "marketing", null: false
     t.datetime "created_at", null: false
     t.integer "created_by_id"
+    t.integer "max_width", default: 600, null: false
     t.datetime "sent_at"
     t.string "status", default: "draft", null: false
     t.string "subject", null: false
     t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_email_campaigns_on_category"
     t.index ["created_at"], name: "index_email_campaigns_on_created_at"
     t.index ["created_by_id"], name: "index_email_campaigns_on_created_by_id"
     t.index ["status"], name: "index_email_campaigns_on_status"
@@ -190,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
     t.string "billing_address_state"
     t.string "billing_name"
     t.datetime "created_at", null: false
+    t.string "custom_domain"
     t.text "features"
     t.datetime "grandfathered_at"
     t.string "name", null: false
@@ -202,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
     t.string "stripe_subscription_schedule_id"
     t.datetime "trial_used_at"
     t.datetime "updated_at", null: false
+    t.index ["custom_domain"], name: "index_organizations_on_custom_domain", unique: true
     t.index ["slug"], name: "index_organizations_on_slug", unique: true
   end
 
@@ -412,6 +426,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
     t.string "email_change_old_code_digest"
     t.datetime "email_change_old_confirmed_at"
     t.datetime "email_change_requested_at"
+    t.json "email_preferences", default: {}, null: false
     t.integer "failed_login_attempts", default: 0, null: false
     t.string "first_name"
     t.string "last_name"
@@ -419,6 +434,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_214728) do
     t.datetime "locked_until"
     t.datetime "onboarding_completed_at"
     t.string "onboarding_step"
+    t.string "owner_demotion_code_digest"
+    t.datetime "owner_demotion_code_sent_at"
+    t.string "ownership_promotion_code_digest"
+    t.datetime "ownership_promotion_code_sent_at"
     t.string "password_digest", default: "", null: false
     t.datetime "totp_enabled_at"
     t.integer "totp_last_used_at"

@@ -41,6 +41,9 @@ class AuditLog < ApplicationRecord
     organization_invitation_accepted: "organization_invitation_accepted",
     organization_invitation_revoked: "organization_invitation_revoked",
     owner_removal_blocked: "owner_removal_blocked",
+    owner_promoted: "owner_promoted",
+    owner_demoted: "owner_demoted",
+    account_deletion_blocked: "account_deletion_blocked",
     organization_updated: "organization_updated",
     notification_created: "notification_created",
     notification_withdrawn: "notification_withdrawn",
@@ -78,7 +81,9 @@ class AuditLog < ApplicationRecord
     price_migration_started: "price_migration_started",
     price_migration_scheduled: "price_migration_scheduled",
     organization_grandfathered: "organization_grandfathered",
-    organization_ungrandfathered: "organization_ungrandfathered"
+    organization_ungrandfathered: "organization_ungrandfathered",
+    custom_domain_updated: "custom_domain_updated",
+    custom_domain_removed: "custom_domain_removed"
   }
 
   validates :event_type, presence: true
